@@ -22,7 +22,7 @@ const BUTTONS = {
 const display = document.querySelector(".display");
 
 const numbersContainer = document.querySelector(".numbers-controls");
-const operatorsContainer = document.querySelector(".operator-controls");
+const operatorsContainer = document.querySelector(".operators-controls");
 
 //Event Listeners
 numbersContainer.addEventListener('click', (e) => handleNumberClick(e.target, globalState));
@@ -61,5 +61,6 @@ function processNumber(stringNumber, globalState){
 }
 
 function updateDisplay(stringNumber){
-    display.textContent = stringNumber;
+    const parsedNumber = parseFloat(stringNumber);
+    display.textContent = parsedNumber.toLocaleString("pt-br",{maximumFractionDigits: 3});
 }
