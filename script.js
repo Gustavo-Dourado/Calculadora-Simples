@@ -23,61 +23,15 @@ const display = document.querySelector(".display");
 
 const numbersContainer = document.querySelector(".numbers-controls");
 const operatorsContainer = document.querySelector(".operators-controls");
-const equalButton = document.querySelector("#equal-button");
+const clearButton = document.querySelector("#clear-button");
 
 //Event Listeners
 numbersContainer.addEventListener('click', (e) => handleNumberClick(e.target, globalState));
-operatorsContainer.addEventListener('click', (e) => handleOperatorClick(e.target, globalState))
-
-function handleOperatorClick(element, globalState){
-
-    if (!element.className.includes("button")) return;
-
-    const hifenPosition = element.id.indexOf("-");
-    const operatorValue = element.id.substring(0, hifenPosition);
-    checkOperator(operatorValue, globalState);
-}
-
-function checkOperator(stringOperator, globalState){
-    if(stringOperator === OPERATORS.equal){
-        handleEqual(globalState);
-    }else{
-        handleOperator(stringOperator, globalState);
-    }
-}
-
-function handleEqual(globalState){
-    const lastButton = globalState.lastButton;
-    globalState.lastButton = BUTTONS.equal;
-
-    if(!globalState.firstNumber || !globalState.secondNumber || !globalState.operator) return;
-
-    //Function execute operation
-    //atualiza os valores globais: firstNumber e lastButton
-}
-
-function handleOperator(stringOperator, globalState){
-
-    if(!Object.keys(OPERATORS).includes(stringOperator))
-        throw new Error(`ReferenceError: operador não encontrado`);
-    
-    const lastButton = globalState.lastButton;
-    globalState.operator = OPERATORS[stringOperator];
-    globalState.lastButton = BUTTONS.operators;
-
-    if(lastButton === BUTTONS.operators) return;
-    
-    if(!globalState.firstNumber){
-        globalState.firstNumber = "0";
-        return;
-    }
-
-    if(lastButton === BUTTONS.equal) return;
-
-    if(!globalState.secondNumber) return;
-    
-    console.log("Executou a operação");
-}
+operatorsContainer.addEventListener('click', (e) => handleOperatorClick(e.target, globalState));
+clearButton.addEventListener('click', () => {
+    resetCalculator(globalState);
+    updateDisplay();
+})
 
 function handleNumberClick(element, globalState){
     
@@ -114,5 +68,96 @@ function processNumber(stringNumber, globalState){
 
 function updateDisplay(stringNumber){
     const parsedNumber = parseFloat(stringNumber);
+
+    if(!parsedNumber){
+        display.textContent = "";
+        return;
+    }
+
     display.textContent = parsedNumber.toLocaleString("pt-br",{maximumFractionDigits: 3});
+}
+
+function handleOperatorClick(element, globalState){
+
+    if (!element.className.includes("button")) return;
+
+    const hifenPosition = element.id.indexOf("-");
+    const operatorValue = element.id.substring(0, hifenPosition);
+    checkOperator(operatorValue, globalState);
+}
+
+function checkOperator(stringOperator, globalState){
+    if(stringOperator === OPERATORS.equal){
+        handleEqual(globalState);
+    }else{
+        handleOperator(stringOperator, globalState);
+    }
+}
+
+function handleEqual(globalState){
+    
+    if(!globalState.firstNumber || !globalState.secondNumber || !globalState.operator) return;
+
+    const result = executeOperation(globalState);
+    updateDisplay(result);
+
+    globalState.firstNumber = result.toString();
+    globalState.lastButton = BUTTONS.equal;
+}
+
+function handleOperator(stringOperator, globalState){
+
+    if(!Object.keys(OPERATORS).includes(stringOperator))
+        throw new Error(`ReferenceError: operador não encontrado`);
+    
+    const lastButton = globalState.lastButton;
+    globalState.operator = OPERATORS[stringOperator];
+    globalState.lastButton = BUTTONS.operators;
+
+    if(lastButton === BUTTONS.operators) return;
+    
+    if(!globalState.firstNumber){
+        globalState.firstNumber = "0";
+        return;
+    }
+
+    if(lastButton === BUTTONS.equal){
+        globalState.secondNumber = null;
+        return;
+    }
+    if(!globalState.secondNumber) return;
+    
+    const result = executeOperation(globalState);
+    updateDisplay(result);
+
+    globalState.firstNumber = result.toString();
+}
+
+function executeOperation(globalState){
+
+    const parsedFirst = parseFloat(globalState.firstNumber);
+    const parsedSecond = parseFloat(globalState.secondNumber);
+
+    switch(globalState.operator){
+        case OPERATORS.sum: {
+            return parsedFirst + parsedSecond;
+        }
+        case OPERATORS.sub: {
+            return parsedFirst - parsedSecond;
+        }
+        case OPERATORS.pro: {
+            return parsedFirst * parsedSecond;
+        }
+        case OPERATORS.div:{
+            //Criar validação de dados (Segundo numero != 0)
+            return parsedFirst / parsedSecond;
+        }
+    }
+}
+
+function resetCalculator(globalState){
+    globalState.firstNumber = null;
+    globalState.secondNumber = null;
+    globalState.operator = null;
+    globalState.lastButton = null;
 }
