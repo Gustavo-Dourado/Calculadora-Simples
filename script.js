@@ -1,59 +1,65 @@
-
-let globalState = {
+const globalState = {
     firstNumber: null,
-    secondNumber: null,
-    result: null,
     operator: null,
-    //lastBtn: null, 
+    secondNumber: null,
+    lastButton: null, 
 };
 
-const operators = {
-    add: "add",
+const OPERATORS = {
+    sum: "sum",
     sub: "sub",
-    prod: "prod",
-    divi: "divi",
-    equal: "equal"
+    pro: "pro",
+    div: "div",
+    equal: "equal",
 };
 
-//get calc elements
+const BUTTONS = {
+    numbers: "numbers",
+    operators: "operators",
+    equal: "equal",
+}
+
 const display = document.querySelector(".display");
-const editingContainer = document.querySelector(".editing-controls");
+
 const numbersContainer = document.querySelector(".numbers-controls");
 const operatorsContainer = document.querySelector(".operator-controls");
 
-//Caso quando clica em algum número
+//Event Listeners
 numbersContainer.addEventListener('click', (e) => handleNumberClick(e.target, globalState));
 
 function handleNumberClick(element, globalState){
     
     if (!element.className.includes("button")) return;
-    const valueNumber = element.id.slice(-1);
-    defineNumber(valueNumber, globalState);
+
+    const stringNumber = element.id.slice(-1);
+    const numberValueString = processNumber(stringNumber, globalState);
+    updateDisplay(numberValueString);
 }
 
-function defineNumber(number, globalState){
-    
-    if(!globalState.firstNumber){
-        globalState.firstNumber = number;
-        updateDisplay(globalState.firstNumber);
-        return;
+function processNumber(stringNumber, globalState){
+
+    const valueLastButton = globalState.lastButton;
+    globalState.lastButton = BUTTONS.numbers;
+
+    if(valueLastButton === BUTTONS.equal){
+        globalState.secondNumber = null;
+        return globalState.firstNumber = stringNumber;
     }
 
-    if(!globalState.operator){
-        globalState.firstNumber += number;
-        updateDisplay(globalState.firstNumber);
-        return;
-    }
+    if(!globalState.firstNumber) 
+        return globalState.firstNumber = stringNumber;
 
     if(!globalState.secondNumber){
-        globalState.secondNumber = number;
-        updateDisplay(globalState.secondNumber);
-    } else{
-        globalState.secondNumber += number;
-        updateDisplay(globalState.secondNumber);
+
+        if(valueLastButton !== BUTTONS.operators)
+            return globalState.firstNumber += stringNumber;
+        else
+            return globalState.secondNumber = stringNumber;
     }
+
+    return globalState.secondNumber += stringNumber;
 }
 
-function updateDisplay(number){
-    display.textContent = number;
+function updateDisplay(stringNumber){
+    display.textContent = stringNumber;
 }
