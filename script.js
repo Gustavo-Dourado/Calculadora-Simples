@@ -69,7 +69,7 @@ function processNumber(stringNumber, globalState){
 function updateDisplay(stringNumber){
     const parsedNumber = parseFloat(stringNumber);
 
-    if(!parsedNumber){
+    if(isNaN(parsedNumber)){
         display.textContent = "";
         return;
     }
@@ -95,12 +95,18 @@ function checkOperator(stringOperator, globalState){
 }
 
 function handleEqual(globalState){
-    
+
     if(!globalState.firstNumber || !globalState.secondNumber || !globalState.operator) return;
 
     const result = executeOperation(globalState);
-    updateDisplay(result);
 
+    if(result === null){
+        globalState.secondNumber = null;
+        updateDisplay(globalState.firstNumber);
+        return;    
+    }
+    
+    updateDisplay(result);
     globalState.firstNumber = result.toString();
     globalState.lastButton = BUTTONS.equal;
 }
@@ -139,20 +145,25 @@ function executeOperation(globalState){
     const parsedSecond = parseFloat(globalState.secondNumber);
 
     switch(globalState.operator){
-        case OPERATORS.sum: {
-            return parsedFirst + parsedSecond;
-        }
-        case OPERATORS.sub: {
-            return parsedFirst - parsedSecond;
-        }
-        case OPERATORS.pro: {
-            return parsedFirst * parsedSecond;
-        }
-        case OPERATORS.div:{
-            //Criar validação de dados (Segundo numero != 0)
-            return parsedFirst / parsedSecond;
+        case OPERATORS.sum: return parsedFirst + parsedSecond;
+        case OPERATORS.sub: return parsedFirst - parsedSecond;
+        case OPERATORS.pro: return parsedFirst * parsedSecond;
+        case OPERATORS.div: {
+            if(divisionIsValid(parsedSecond)) 
+                return parsedFirst / parsedSecond;
+            else
+                return null;
         }
     }
+}
+
+const divisionIsValid = (number) =>{
+    if(number === 0){
+        alert("Não podemos fazer divisão por zero, tente outro número");
+        return false;
+    }
+
+    return true;
 }
 
 function resetCalculator(globalState){
