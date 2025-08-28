@@ -75,7 +75,10 @@ function updateDisplay(stringNumber){
         return;
     }
 
-    display.textContent = parsedNumber.toLocaleString("pt-br",{maximumFractionDigits: 3});
+    if(stringNumber.includes("."))
+        display.textContent = parsedNumber.toLocaleString("pt-br",{minimumFractionDigits: 1, maximumFractionDigits: 3});
+    else
+        display.textContent = parsedNumber.toLocaleString("pt-br",{maximumFractionDigits: 3});
 }
 
 function handleOperatorClick(element, globalState){
@@ -198,24 +201,31 @@ function eraseLastDigit(globalState){
 }
 
 function handleFloatPointer(globalState){
-    if(globalState.lastButton !== BUTTONS.numbers) return;
-    addFloatPointer(globalState);
+
+    if(globalState.lastButton === BUTTONS.numbers || !globalState.lastButton)
+        addFloatPointer(globalState);
 }
 
 function addFloatPointer(globalState){
     if(!globalState.secondNumber){
-        const first = globalState.firstNumber;
-        
-        if(first.includes(".")) return;
 
-        display.textContent = first + ","; 
+        if(!globalState.firstNumber)
+            globalState.firstNumber = "0";
+        
+        if(globalState.firstNumber.includes(".")) return;
+
+        display.textContent = globalState.firstNumber + ",";
         globalState.firstNumber += ".";
         return;
     }
 
-    const second = globalState.secondNumber;
-    if(second.includes(".")) return;
+    if(!globalState.secondNumber)
+        globalState.secondNumber = "0";
+    
+    if(globalState.secondNumber.includes(".")) return;
 
-    display.textContent = second + ","; 
+    display.textContent = globalState.firstNumber + ",";
     globalState.secondNumber += ".";
+
+    return;
 }
