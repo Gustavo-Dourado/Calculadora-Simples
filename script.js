@@ -24,14 +24,13 @@ const display = document.querySelector(".display");
 const numbersContainer = document.querySelector(".numbers-controls");
 const operatorsContainer = document.querySelector(".operators-controls");
 const clearButton = document.querySelector("#clear-button");
+const backspaceButton = document.querySelector("#backspace-button");
 
 //Event Listeners
 numbersContainer.addEventListener('click', (e) => handleNumberClick(e.target, globalState));
 operatorsContainer.addEventListener('click', (e) => handleOperatorClick(e.target, globalState));
-clearButton.addEventListener('click', () => {
-    resetCalculator(globalState);
-    updateDisplay();
-})
+clearButton.addEventListener('click', () => handleClearClick(globalState));
+backspaceButton.addEventListener('click', () => handleBackspaceClick(globalState));
 
 function handleNumberClick(element, globalState){
     
@@ -166,9 +165,32 @@ const divisionIsValid = (number) =>{
     return true;
 }
 
+function handleClearClick(globalState){
+    resetCalculator(globalState);
+    updateDisplay();
+}
+
 function resetCalculator(globalState){
     globalState.firstNumber = null;
     globalState.secondNumber = null;
     globalState.operator = null;
     globalState.lastButton = null;
+}
+
+function handleBackspaceClick(globalState){
+    if(globalState.lastButton !== BUTTONS.numbers) return;
+    const remainderNumber = eraseLastDigit(globalState);
+    updateDisplay(remainderNumber);
+}
+
+function eraseLastDigit(globalState){
+    if(!globalState.secondNumber){
+        const first = globalState.firstNumber;
+        globalState.firstNumber = first.substring(0, first.length - 1);
+        return globalState.firstNumber;
+    }
+    
+    const second = globalState.secondNumber;
+    globalState.secondNumber = second.substring(0, second.length - 1);
+    return globalState.secondNumber;
 }
