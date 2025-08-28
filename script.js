@@ -25,12 +25,14 @@ const numbersContainer = document.querySelector(".numbers-controls");
 const operatorsContainer = document.querySelector(".operators-controls");
 const clearButton = document.querySelector("#clear-button");
 const backspaceButton = document.querySelector("#backspace-button");
+const floatPointer = document.querySelector("#float-pointer");
 
 //Event Listeners
 numbersContainer.addEventListener('click', (e) => handleNumberClick(e.target, globalState));
 operatorsContainer.addEventListener('click', (e) => handleOperatorClick(e.target, globalState));
 clearButton.addEventListener('click', () => handleClearClick(globalState));
 backspaceButton.addEventListener('click', () => handleBackspaceClick(globalState));
+floatPointer.addEventListener('click', () => handleFloatPointer(globalState));
 
 function handleNumberClick(element, globalState){
     
@@ -193,4 +195,27 @@ function eraseLastDigit(globalState){
     const second = globalState.secondNumber;
     globalState.secondNumber = second.substring(0, second.length - 1);
     return globalState.secondNumber;
+}
+
+function handleFloatPointer(globalState){
+    if(globalState.lastButton !== BUTTONS.numbers) return;
+    addFloatPointer(globalState);
+}
+
+function addFloatPointer(globalState){
+    if(!globalState.secondNumber){
+        const first = globalState.firstNumber;
+        
+        if(first.includes(".")) return;
+
+        display.textContent = first + ","; 
+        globalState.firstNumber += ".";
+        return;
+    }
+
+    const second = globalState.secondNumber;
+    if(second.includes(".")) return;
+
+    display.textContent = second + ","; 
+    globalState.secondNumber += ".";
 }
