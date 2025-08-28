@@ -110,7 +110,7 @@ function handleEqual(globalState){
         return;    
     }
     
-    updateDisplay(result);
+    updateDisplay(result.toString());
     globalState.firstNumber = result.toString();
     globalState.lastButton = BUTTONS.equal;
 }
@@ -138,7 +138,7 @@ function handleOperator(stringOperator, globalState){
     if(!globalState.secondNumber) return;
     
     const result = executeOperation(globalState);
-    updateDisplay(result);
+    updateDisplay(result.toString());
 
     globalState.firstNumber = result.toString();
 }
